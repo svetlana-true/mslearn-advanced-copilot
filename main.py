@@ -3,6 +3,7 @@ from os.path import dirname, abspath, join
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi import HTTPException
 
 
 current_dir = dirname(abspath(__file__))
@@ -30,9 +31,21 @@ def root():
 def countries():
     return list(data.keys())
 
+@app.get('/countries/{country}')
+def cities(country: str):
+    if country not in data:
+        raise HTTPException(status_code=404, detail="Country not found")
+    return list(data[country].keys())
+
 
 @app.get('/countries/{country}/{city}/{month}')
 def monthly_average(country: str, city: str, month: str):
+    if country not in data:
+        raise HTTPException(status_code=404, detail="Country not found")
+    if city not in data[country]:
+        raise HTTPException(status_code=404, detail="City not found")
+    if month not in data[country][city]:
+        raise HTTPException(status_code=404, detail="Month not found")
     return data[country][city][month]
 
 # Generate the OpenAPI schema:
